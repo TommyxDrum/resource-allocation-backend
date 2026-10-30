@@ -1,0 +1,23 @@
+# Maven: output della compilazione
+target/
+
+# IntelliJ IDEA: configurazioni locali
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Log
+*.log
+
+# Variabili e configurazioni locali con possibili credenziali
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# File di Windows
+Thumbs.db
+Desktop.ini
