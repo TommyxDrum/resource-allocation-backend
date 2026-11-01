@@ -19,6 +19,7 @@ Java 21, Spring Boot 3, Maven, Spring Web, Spring Data JPA, Bean Validation, Pos
 
 Scheletro iniziale configurato con Java 21 e Spring Boot 3.5.16.
 Maven 3.10.0 viene eseguito tramite il Maven Wrapper incluso nel repository.
+Aggiunta la dipendenza Springdoc OpenAPI con Swagger UI, versione 2.10.0.
 
 Verifiche completate:
 
@@ -33,7 +34,7 @@ Da completare:
 - Configurazione di Docker Engine, Docker Compose e PostgreSQL.
 - Configurazione della connessione al database.
 - Primo avvio dell'applicazione ed esecuzione dei test.
-- Integrazione OpenAPI/Swagger.
+- Verifica di OpenAPI/Swagger nell'applicazione avviata.
 - Implementazione delle funzionalità applicative.
 
 Durante la verifica da IntelliJ sono comparsi avvisi di recupero metadati da repository snapshot, relativi a DNS e certificati.
