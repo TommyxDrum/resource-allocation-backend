@@ -30,9 +30,16 @@ Implementati:
 - DirectionService per recuperare e convertire la lista delle Direzioni.
 - DirectionController con endpoint GET /api/directions.
 
-Il percorso REST e gli attributi del modello devono ancora essere
-confrontati con le specifiche originali prima di consolidare l'incremento.
+Verificati sulle specifiche originali:
+- Direction comprende i campi essenziali id, code e name (sezione 6).
+- GET /api/directions corrisponde al percorso indicativo della sezione 5.
+- L'endpoint è previsto per Responsabile di Funzione e Addetto HRO.
+
+I test verificano anche la conversione di code e la sua presenza nel JSON.
 Le autorizzazioni applicative non sono ancora implementate.
+Resta da definire il filtro delle Direzioni visibili al Responsabile,
+coerentemente con il suo perimetro.
+La persistenza su PostgreSQL resta da verificare.
 
 ### Verifiche completate
 
@@ -73,7 +80,7 @@ Verificare il JDK utilizzato dal Wrapper:
 
     .\mvnw.cmd -version
 
-Compilazione pulita dei sorgenti applicativi:
+Compilazione pulita dei sorgenti applicativi:F
 
     .\mvnw.cmd clean compile
 

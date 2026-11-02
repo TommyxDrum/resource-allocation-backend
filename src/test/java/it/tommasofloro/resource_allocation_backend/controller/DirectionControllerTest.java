@@ -22,8 +22,8 @@ public class DirectionControllerTest {
         DirectionService service = mock(DirectionService.class);
 
         when(service.findAll()).thenReturn(List.of(
-                new DirectionResponse(1L, "Tecnologia"),
-                new DirectionResponse(2L, "Risorse Umane")
+                new DirectionResponse(1L, "TEC", "Tecnologia"),
+                new DirectionResponse(2L, "HR","Risorse Umane")
         ));
 
         MockMvc mockMvc = MockMvcBuilders
@@ -38,6 +38,8 @@ public class DirectionControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Tecnologia"))
                 .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].name").value("Risorse Umane"));
+                .andExpect(jsonPath("$[1].name").value("Risorse Umane"))
+                .andExpect(jsonPath("$[0].code").value("TEC"))
+                .andExpect(jsonPath("$[1].code").value("HR"));
     }
 }

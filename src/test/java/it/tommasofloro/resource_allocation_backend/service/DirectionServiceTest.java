@@ -22,15 +22,15 @@ public class DirectionServiceTest {
         DirectionService service = new DirectionService(repository, mapper);
 
         when(repository.findAll()).thenReturn(List.of(
-                new Direction("Tecnologia"),
-                new Direction("Risorse Umane")
+                new Direction("TEC", "Tecnologia"),
+                new Direction("HR", "Risorse Umane")
         ));
 
         List<DirectionResponse> result = service.findAll();
 
         assertEquals(List.of(
-                new DirectionResponse(null, "Tecnologia"),
-                new DirectionResponse(null, "Risorse Umane")
+                new DirectionResponse(null, "TEC", "Tecnologia"),
+                new DirectionResponse(null, "HR","Risorse Umane")
         ), result);
     }
 }

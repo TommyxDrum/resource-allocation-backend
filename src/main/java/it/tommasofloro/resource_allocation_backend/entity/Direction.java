@@ -10,11 +10,13 @@ public class Direction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
+    private String code;
 
     public Direction() {
     }
 
-    public Direction(String name) {
+    public Direction(String code, String name) {
+        this.code = code;
         this.name = name;
     }
 
@@ -24,5 +26,9 @@ public class Direction {
 
     public String getName() {
         return name;
+    }
+
+    public String getCode() {
+        return code;
     }
 }
