@@ -13,41 +13,89 @@ Progetto formativo backend per la gestione delle allocazioni mensili delle risor
 
 ## Stack previsto
 
-Java 21, Spring Boot 3, Maven, Spring Web, Spring Data JPA, Bean Validation, PostgreSQL, Spring Security, JUnit 5, Mockito, OpenAPI/Swagger e Docker Compose.
+Java 21, Spring Boot 3, Maven, Spring Web, Spring Data JPA, Bean Validation, PostgreSQL, Spring Security, JUnit 5, Mockito, MapStruct, OpenAPI/Swagger e Docker Compose.
 
 ## Stato del progetto
 
-Scheletro iniziale configurato con Java 21 e Spring Boot 3.5.16.
+Progetto configurato con Java 21 e Spring Boot 3.5.16.
 Maven 3.10.0 viene eseguito tramite il Maven Wrapper incluso nel repository.
-Aggiunta la dipendenza Springdoc OpenAPI con Swagger UI, versione 2.10.0.
+Sono configurati Springdoc OpenAPI con Swagger UI 2.10.0 e MapStruct 1.6.3.
 
-Verifiche completate:
+### Primo incremento: consultazione delle Direzioni
 
-- Compilazione dei sorgenti applicativi e dei test tramite PowerShell.
-- Esecuzione della fase test-compile anche da IntelliJ IDEA.
+Implementati:
+- Entity Direction e DirectionRepository.
+- DTO DirectionResponse.
+- DirectionMapper con implementazione generata da MapStruct.
+- DirectionService per recuperare e convertire la lista delle Direzioni.
+- DirectionController con endpoint GET /api/directions.
 
-La fase test-compile compila i test, ma non li esegue.
+Il percorso REST e gli attributi del modello devono ancora essere
+confrontati con le specifiche originali prima di consolidare l'incremento.
+Le autorizzazioni applicative non sono ancora implementate.
 
-Da completare:
+### Verifiche completate
 
-- Installazione della distribuzione Ubuntu in WSL 2.
-- Configurazione di Docker Engine, Docker Compose e PostgreSQL.
-- Configurazione della connessione al database.
-- Primo avvio dell'applicazione ed esecuzione dei test.
+- Compilazione pulita con JDK 21.0.13.
+- Generazione del Mapper tramite MapStruct con JDK 21.
+- DirectionServiceTest: conversione dei dati restituiti da un Repository
+  simulato, utilizzando il Mapper reale.
+- DirectionControllerTest: verifica di HTTP 200 e del JSON restituito,
+  con Service simulato e MockMvc in modalità standalone.
+
+Ultima esecuzione mirata: 2 test superati, nessun fallimento,
+errore o test saltato.
+
+Il test del Controller non include i filtri di Spring Security.
+Non sono ancora verificati l'accesso al database e il funzionamento
+completo dell'applicazione.
+
+### Attività successive
+
+Su indicazione del tutor, lo sviluppo Spring prosegue senza predisporre
+subito il database. PostgreSQL e l'ambiente Docker sono rimandati
+a una fase successiva.
+
+Restano da completare:
+- Configurazione di PostgreSQL e dell'ambiente necessario.
+- Connessione dell'applicazione al database.
+- Verifica dei mapping JPA, dei Repository e dei vincoli persistenti.
+- Implementazione e verifica delle autorizzazioni.
+- Primo avvio completo ed esecuzione di contextLoads().
+- Test di integrazione, transazioni e concorrenza.
 - Verifica di OpenAPI/Swagger nell'applicazione avviata.
-- Implementazione delle funzionalità applicative.
+- Implementazione dei restanti requisiti.
 
-Durante la verifica da IntelliJ sono comparsi avvisi di recupero metadati da repository snapshot, relativi a DNS e certificati.
-Il comando è comunque terminato con BUILD SUCCESS.
-
-### Compilazione da PowerShell
+### Compilazione e test da PowerShell
 
 Prerequisito: JDK 21 installato e JAVA_HOME configurato sul suo percorso.
-Dalla cartella principale del repository eseguire:
+Verificare il JDK utilizzato dal Wrapper:
 
-    .\mvnw.cmd test-compile
+    .\mvnw.cmd -version
 
-Il primo utilizzo richiede accesso ai repository Maven per scaricare la distribuzione e le dipendenze necessarie.
+Compilazione pulita dei sorgenti applicativi:
+
+    .\mvnw.cmd clean compile
+
+Esecuzione dei due test indipendenti dal database:
+
+    .\mvnw.cmd "-Dtest=DirectionServiceTest,DirectionControllerTest" test
+
+Questo comando seleziona soltanto i due test indicati.
+Il test contextLoads() resta da eseguire dopo la configurazione
+della persistenza.
+
+Il primo utilizzo richiede accesso ai repository Maven per scaricare
+la distribuzione e le dipendenze necessarie.
+
+### Avvisi tecnici aperti
+
+Le build hanno mostrato avvisi DNS e di verifica dei certificati
+durante il recupero dei metadati dai repository snapshot.
+I comandi verificati sono comunque terminati con BUILD SUCCESS.
+
+Durante i test Mockito segnala il caricamento dinamico dell'agente.
+La configurazione esplicita dell'agente resta da sistemare.
 
 ## Configurazioni locali
 
