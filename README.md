@@ -11,100 +11,177 @@ Progetto formativo backend per la gestione delle allocazioni mensili delle risor
 - Monitoraggio e consultazione dei dati consolidati per il profilo HRO.
 - Autorizzazioni per Responsabile di Funzione e Addetto HRO.
 
-## Stack previsto
+## Stack
 
-Java 21, Spring Boot 3, Maven, Spring Web, Spring Data JPA, Bean Validation, PostgreSQL, Spring Security, JUnit 5, Mockito, MapStruct, OpenAPI/Swagger e Docker Compose.
+- Java 21 e Spring Boot 3.5.16.
+- Maven Wrapper 3.10.0.
+- Spring Web, Spring Data JPA e Bean Validation.
+- H2 in memoria per lo sviluppo locale.
+- MapStruct 1.6.3.
+- Springdoc OpenAPI con Swagger UI 2.10.0.
+- JUnit 5 e Mockito per i test.
+
+PostgreSQL e l'ambiente Docker sono rimandati a una fase successiva.
+Le dipendenze Spring Security sono state rimosse per la fase attuale.
 
 ## Stato del progetto
 
-Progetto configurato con Java 21 e Spring Boot 3.5.16.
-Maven 3.10.0 viene eseguito tramite il Maven Wrapper incluso nel repository.
-Sono configurati Springdoc OpenAPI con Swagger UI 2.10.0 e MapStruct 1.6.3.
+### Consultazione di Direzioni e Funzioni
 
-### Primo incremento: consultazione delle Direzioni
+Implementati entity, repository, DTO di risposta, mapper MapStruct,
+service e controller per Direzioni e Funzioni.
 
-Implementati:
-- Entity Direction e DirectionRepository.
-- DTO DirectionResponse.
-- DirectionMapper con implementazione generata da MapStruct.
-- DirectionService per recuperare e convertire la lista delle Direzioni.
-- DirectionController con endpoint GET /api/directions.
+Endpoint disponibili:
 
-Verificati sulle specifiche originali:
-- Direction comprende i campi essenziali id, code e name (sezione 6).
-- GET /api/directions corrisponde al percorso indicativo della sezione 5.
-- L'endpoint è previsto per Responsabile di Funzione e Addetto HRO.
+| Metodo | Percorso | Risultato |
+|---|---|---|
+| GET | /api/directions | Elenco delle Direzioni |
+| GET | /api/functions | Elenco delle Funzioni con directionId |
 
-I test verificano anche la conversione di code e la sua presenza nel JSON.
-Le autorizzazioni applicative non sono ancora implementate.
-Resta da definire il filtro delle Direzioni visibili al Responsabile,
-coerentemente con il suo perimetro.
-La persistenza su PostgreSQL resta da verificare.
+Direction comprende id, code e name.
+Function comprende id, code, name e la relazione con Direction.
 
-### Verifiche completate
+I controller restituiscono DTO, separati dalle entity persistenti.
+Il mapper delle Funzioni converte direction.id nel campo directionId.
+
+### Database locale e dati fittizi
+
+L'applicazione utilizza H2 in memoria.
+Hibernate crea le tabelle dalle entity tramite ddl-auto=create-drop.
+
+Il file src/main/resources/data.sql carica:
+
+- Due Direzioni: Tecnologia e Risorse Umane.
+- Tre Funzioni: Sviluppo, Infrastrutture e Selezione.
+
+Gli inserimenti delle Funzioni recuperano l'ID della Direzione tramite
+una sottoquery sul codice.
+
+La proprietà spring.jpa.defer-datasource-initialization=true permette
+di eseguire data.sql dopo la creazione delle tabelle.
+
+I dati sono temporanei: a ogni riavvio il database viene ricreato
+e vengono caricati nuovamente i dati di esempio.
+
+### Logging
+
+DirectionService e FunctionService utilizzano SLF4J per registrare,
+a livello DEBUG, l'inizio della consultazione e il numero di risultati.
+
+Il livello DEBUG è abilitato per il package applicativo service.
+Controller, mapper, DTO ed entity non duplicano questi messaggi.
+
+### Sicurezza
+
+Su indicazione del tutor, in questa fase tutte le rotte sono accessibili
+senza autenticazione e autorizzazione.
+
+Login e JWT sono sospesi.
+È previsto lo studio di AOP, con un'annotazione personalizzata e un Aspect;
+la logica da applicare sarà definita nella fase dedicata.
+
+I requisiti di autorizzazione del progetto restano da implementare:
+il Responsabile opera nel proprio perimetro e HRO consulta tutte le Funzioni.
+
+## Verifiche completate
 
 - Compilazione pulita con JDK 21.0.13.
-- Generazione del Mapper tramite MapStruct con JDK 21.
-- DirectionServiceTest: conversione dei dati restituiti da un Repository
-  simulato, utilizzando il Mapper reale.
-- DirectionControllerTest: verifica di HTTP 200 e del JSON restituito,
-  con Service simulato e MockMvc in modalità standalone.
+- Generazione dei mapper tramite MapStruct.
+- Avvio dell'applicazione con H2 e creazione delle tabelle.
+- Consultazione manuale delle API di Direzioni e Funzioni.
+- Verifica dei dati fittizi restituiti e dei directionId delle Funzioni.
+- Verifica dei log DEBUG di DirectionService durante una richiesta HTTP.
 
-Ultima esecuzione mirata: 2 test superati, nessun fallimento,
-errore o test saltato.
+Test automatici già presenti:
 
-Il test del Controller non include i filtri di Spring Security.
-Non sono ancora verificati l'accesso al database e il funzionamento
-completo dell'applicazione.
+- DirectionServiceTest: conversione dei dati di un repository simulato,
+  utilizzando il mapper reale.
+- DirectionControllerTest: verifica di HTTP 200 e JSON,
+  con service simulato e MockMvc standalone.
 
-### Attività successive
+Ultima esecuzione mirata documentata: 2 test superati, nessun fallimento,
+errore o test saltato. Questa esecuzione precede le ultime modifiche.
 
-Su indicazione del tutor, lo sviluppo Spring prosegue senza predisporre
-subito il database. PostgreSQL e l'ambiente Docker sono rimandati
-a una fase successiva.
+La scrittura dei nuovi test è rimandata a una fase di studio dedicata.
+Le verifiche manuali non sostituiscono i test automatici.
+contextLoads(), test delle Funzioni e test di integrazione restano da verificare.
 
-Restano da completare:
-- Configurazione di PostgreSQL e dell'ambiente necessario.
-- Connessione dell'applicazione al database.
-- Verifica dei mapping JPA, dei Repository e dei vincoli persistenti.
-- Implementazione e verifica delle autorizzazioni.
-- Primo avvio completo ed esecuzione di contextLoads().
-- Test di integrazione, transazioni e concorrenza.
-- Verifica di OpenAPI/Swagger nell'applicazione avviata.
-- Implementazione dei restanti requisiti.
-
-### Compilazione e test da PowerShell
+## Avvio da PowerShell
 
 Prerequisito: JDK 21 installato e JAVA_HOME configurato sul suo percorso.
-Verificare il JDK utilizzato dal Wrapper:
+Eseguire i comandi dalla cartella principale del repository.
 
-    .\mvnw.cmd -version
+Verifica del JDK utilizzato:
 
-Compilazione pulita dei sorgenti applicativi:F
+```powershell
+.\mvnw.cmd -version
+```
 
-    .\mvnw.cmd clean compile
+Compilazione pulita:
 
-Esecuzione dei due test indipendenti dal database:
+```powershell
+.\mvnw.cmd clean compile
+```
 
-    .\mvnw.cmd "-Dtest=DirectionServiceTest,DirectionControllerTest" test
+Avvio dell'applicazione:
 
-Questo comando seleziona soltanto i due test indicati.
-Il test contextLoads() resta da eseguire dopo la configurazione
-della persistenza.
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+L'applicazione risponde su http://localhost:8080.
+Per interromperla utilizzare Ctrl+C.
 
 Il primo utilizzo richiede accesso ai repository Maven per scaricare
 la distribuzione e le dipendenze necessarie.
 
-### Avvisi tecnici aperti
+### Console H2
 
-Le build hanno mostrato avvisi DNS e di verifica dei certificati
-durante il recupero dei metadati dai repository snapshot.
-I comandi verificati sono comunque terminati con BUILD SUCCESS.
+Indirizzo: http://localhost:8080/h2-console
+
+- Driver Class: org.h2.Driver
+- JDBC URL: jdbc:h2:mem:resourceallocation
+- User Name: sa
+- Password: vuota
+
+Questa configurazione è destinata allo sviluppo locale con dati fittizi.
+
+### Test automatici esistenti
+
+```powershell
+.\mvnw.cmd "-Dtest=DirectionServiceTest,DirectionControllerTest" test
+```
+
+Il comando seleziona soltanto i due test indicati.
+
+## Attività successive
+
+- Implementazione della consultazione delle Risorse.
+- Implementazione del catalogo e dei restanti requisiti applicativi.
+- Applicazione ragionata del logging alle nuove funzionalità.
+- Studio e implementazione di annotazioni personalizzate e Aspect.
+- Implementazione delle autorizzazioni.
+- Scrittura dei nuovi test e verifica di contextLoads().
+- Test di integrazione, vincoli, transazioni e concorrenza.
+- Configurazione e verifica della persistenza su PostgreSQL.
+- Verifica manuale di OpenAPI e Swagger UI.
+
+## Avvisi tecnici aperti
+
+Sono comparsi problemi DNS e di verifica dei certificati durante
+il recupero di dipendenze e metadati dai repository Maven.
+
+Un primo tentativo di avvio è fallito per un problema DNS;
+il tentativo successivo ha scaricato le dipendenze e avviato l'applicazione.
 
 Durante i test Mockito segnala il caricamento dinamico dell'agente.
 La configurazione esplicita dell'agente resta da sistemare.
 
+All'avvio viene segnalata l'abilitazione predefinita di Open Session in View;
+la configurazione e i confini transazionali saranno riesaminati.
+
 ## Configurazioni locali
 
 Credenziali e configurazioni sensibili non devono essere versionate.
-Gli eventuali file di esempio dovranno contenere soltanto valori dimostrativi.
+I dati di esempio devono essere fittizi.
+La configurazione H2 attuale non è una configurazione di produzione.
