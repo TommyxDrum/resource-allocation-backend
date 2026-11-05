@@ -26,7 +26,7 @@ Le dipendenze Spring Security sono state rimosse per la fase attuale.
 
 ## Stato del progetto
 
-### Consultazione di Direzioni e Funzioni
+### Consultazione di Direzioni, Funzioni e Risorse
 
 Implementati entity, repository, DTO di risposta, mapper MapStruct,
 service e controller per Direzioni e Funzioni.
@@ -37,12 +37,18 @@ Endpoint disponibili:
 |---|---|---|
 | GET | /api/directions | Elenco delle Direzioni |
 | GET | /api/functions | Elenco delle Funzioni con directionId |
+| GET | /api/functions/direction/{id} | Funzioni appartenenti alla Direzione indicata |
+| GET | /api/functions/{id}/resources | Risorse appartenenti alla Funzione indicata |
 
 Direction comprende id, code e name.
 Function comprende id, code, name e la relazione con Direction.
 
 I controller restituiscono DTO, separati dalle entity persistenti.
 Il mapper delle Funzioni converte direction.id nel campo directionId.
+
+Per una Funzione esistente, la consultazione delle Risorse restituisce
+HTTP 200 con una lista, anche vuota. Per una Funzione inesistente,
+il gestore centralizzato restituisce HTTP 404 con il codice FUNCTION_NOT_FOUND.
 
 ### Database locale e dati fittizi
 

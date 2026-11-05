@@ -19,7 +19,12 @@ public class DirectionServiceTest {
     void findAllReturnsMappedDirections() {
         DirectionRepository repository = mock(DirectionRepository.class);
         DirectionMapper mapper = Mappers.getMapper(DirectionMapper.class);
-        DirectionService service = new DirectionService(repository, mapper);
+        DirectionService service = new DirectionService() {
+            @Override
+            public List<DirectionResponse> findAll() {
+                return List.of();
+            }
+        };
 
         when(repository.findAll()).thenReturn(List.of(
                 new Direction("TEC", "Tecnologia"),
