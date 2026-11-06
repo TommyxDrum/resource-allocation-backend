@@ -160,6 +160,18 @@ Questa configurazione è destinata allo sviluppo locale con dati fittizi.
 
 Il comando seleziona soltanto i due test indicati.
 
+### Ricerca nel catalogo delle attività
+
+- Implementata la consultazione delle attività con dati del processo
+  e del suo padre.
+- Implementati i filtri facoltativi per codice esatto e nome parziale,
+  anche combinati, ignorando maiuscole e minuscole.
+- Verificato manualmente il funzionamento tramite Postman.
+- Filtro per macroprocesso da implementare dopo un approfondimento
+  con il tutor sulle query JPQL.
+- Ipotesi attuale: catalogo composto da macroprocesso e processo,
+  con attività associate al processo.
+
 ## Attività successive
 
 - Implementazione della consultazione delle Risorse.

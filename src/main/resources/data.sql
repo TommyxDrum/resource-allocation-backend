@@ -56,3 +56,28 @@ VALUES(
         'EMP004', 'Monica', 'Gialla', 'Categoria demoo',
     SELECT id FROM functions WHERE code = 'REC'
 );
+
+
+
+
+
+INSERT INTO process_nodes (code, name, parent_id) VALUES
+                                                      ('TEC', 'Tecnologia', NULL),
+                                                      ('ORG', 'Organizzazione', NULL);
+
+INSERT INTO process_nodes (code, name, parent_id) VALUES
+                                                      ('DEV', 'Sviluppo software', (SELECT id FROM process_nodes WHERE code = 'TEC')),
+                                                      ('INF', 'Infrastrutture',   (SELECT id FROM process_nodes WHERE code = 'TEC')),
+                                                      ('FOR', 'Formazione',       (SELECT id FROM process_nodes WHERE code = 'ORG'));
+
+
+
+INSERT INTO activities (code, name, description, process_node_id) VALUES
+                                                                      ('ACT-001', 'Revisione del codice', 'Esame delle modifiche prima del rilascio.',
+                                                                       (SELECT id FROM process_nodes WHERE code = 'DEV')),
+                                                                      ('ACT-002', 'Scrittura dei test', 'Preparazione dei test automatici.',
+                                                                       (SELECT id FROM process_nodes WHERE code = 'DEV')),
+                                                                      ('ACT-003', 'Monitoraggio server', 'Verifica dello stato dei server.',
+                                                                       (SELECT id FROM process_nodes WHERE code = 'INF')),
+                                                                      ('ACT-004', 'Preparazione corsi', 'Preparazione del materiale didattico.',
+                                                                       (SELECT id FROM process_nodes WHERE code = 'FOR'));
