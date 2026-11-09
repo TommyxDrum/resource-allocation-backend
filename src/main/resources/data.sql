@@ -1,3 +1,5 @@
+
+-- DIREZIONI
 INSERT INTO directions (code, name)
 VALUES ('TEC', 'Tecnologia');
 
@@ -6,7 +8,7 @@ VALUES ('HR', 'Risorse Umane');
 
 
 
-
+--FUNZIONI
 INSERT INTO functions (code, name, direction_id)
 VALUES ('DEV',
         'Sviluppo',
@@ -24,7 +26,7 @@ VALUES('REC',
 
 
 
-
+--RISORSE
 INSERT INTO resources (
     employee_code, first_name, last_name, category, function_id
 )
@@ -60,7 +62,7 @@ VALUES(
 
 
 
-
+--MACRO-PROCESSI / PROCESSI
 INSERT INTO process_nodes (code, name, parent_id) VALUES
                                                       ('TEC', 'Tecnologia', NULL),
                                                       ('ORG', 'Organizzazione', NULL);
@@ -71,7 +73,7 @@ INSERT INTO process_nodes (code, name, parent_id) VALUES
                                                       ('FOR', 'Formazione',       (SELECT id FROM process_nodes WHERE code = 'ORG'));
 
 
-
+--ATTIVITA'
 INSERT INTO activities (code, name, description, process_node_id) VALUES
                                                                       ('ACT-001', 'Revisione del codice', 'Esame delle modifiche prima del rilascio.',
                                                                        (SELECT id FROM process_nodes WHERE code = 'DEV')),
@@ -81,3 +83,17 @@ INSERT INTO activities (code, name, description, process_node_id) VALUES
                                                                        (SELECT id FROM process_nodes WHERE code = 'INF')),
                                                                       ('ACT-004', 'Preparazione corsi', 'Preparazione del materiale didattico.',
                                                                        (SELECT id FROM process_nodes WHERE code = 'FOR'));
+
+--TIME REPORT
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           11,
+           (SELECT id FROM functions WHERE code = 'DEV'),
+           'DRAFT'
+       );

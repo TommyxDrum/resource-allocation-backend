@@ -89,6 +89,27 @@ la logica da applicare sarà definita nella fase dedicata.
 I requisiti di autorizzazione del progetto restano da implementare:
 il Responsabile opera nel proprio perimetro e HRO consulta tutte le Funzioni.
 
+### Consultazione del Time Report
+
+- Modellato il Time Report con funzione, anno, mese e stato.
+- Definito il vincolo univoco su funzione, anno e mese.
+- Implementato GET /api/time-reports/{year}/{month}/functions/{functionId}.
+- La risposta include id, anno, mese, functionId e stato.
+- Gestiti report non trovato, parametri non validi ed errori di conversione.
+- Inserito un report DRAFT dimostrativo in data.sql.
+
+Verificati manualmente tramite Postman:
+- 200 per il report esistente.
+- 404 per un report assente.
+- 400 per un mese fuori intervallo.
+- 400 per un parametro numerico non convertibile.
+
+Da completare:
+- Definizione della modalità di creazione dei report con il tutor.
+- Allocazioni, totali per risorsa e note.
+- Validazione dell'invio e blocco delle modifiche dopo l'invio.
+- Test automatici dedicati.
+
 ## Verifiche completate
 
 - Compilazione pulita con JDK 21.0.13.
@@ -97,6 +118,8 @@ il Responsabile opera nel proprio perimetro e HRO consulta tutte le Funzioni.
 - Consultazione manuale delle API di Direzioni e Funzioni.
 - Verifica dei dati fittizi restituiti e dei directionId delle Funzioni.
 - Verifica dei log DEBUG di DirectionService durante una richiesta HTTP.
+
+
 
 Test automatici già presenti:
 
