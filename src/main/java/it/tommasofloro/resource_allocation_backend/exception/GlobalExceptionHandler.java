@@ -1,8 +1,10 @@
 package it.tommasofloro.resource_allocation_backend.exception;
 
 import it.tommasofloro.resource_allocation_backend.dto.response.ErrorResponse;
+import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportSubmissionErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -85,4 +87,97 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(
+            ResourceNotFoundException exception) {
+
+        log.debug("Risorsa non trovata {} ", exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        "RESOURCE_NOT_FOUND",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(ActivityNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleActivityNotFound(
+            ActivityNotFoundException exception) {
+
+        log.debug("Attività non trovata {} ", exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        "ACTIVITY_NOT_FOUND",
+                        exception.getMessage()));
+    }
+
+    @ExceptionHandler(AllocationRuleException.class)
+    public ResponseEntity<ErrorResponse> handleAllocationRule(
+            AllocationRuleException exception) {
+
+        log.debug("Regole di allocazione non rispettate [{}]: {} ",
+                exception.getCode(),
+                exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        exception.getCode(),
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(AllocationNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleAllocationNotFound(
+            AllocationNotFoundException exception) {
+
+        log.debug("Allocazione non trovata: {}", exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        "ALLOCATION_NOT_FOUND",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(TimeReportAlreadyExist.class)
+    public ResponseEntity<ErrorResponse> handleTimeReportAlreadyExist(TimeReportAlreadyExist exception) {
+
+        log.debug("Time Report esistente: " + exception.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        "TIME_REPORT_ALREADY_EXIST",
+                        exception.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        log.warn("Operazione rifiutata per violazione di un vincolo di integrità");
+        log.debug("Dettaglio della violazione", exception);
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        "DATA_INTEGRITY_CONFLICT",
+                        "L'operazione è in conflitto con i vincoli dei dati"
+                ));
+    }
+
+    @ExceptionHandler(TimeReportSubmissionException.class)
+    public ResponseEntity<TimeReportSubmissionErrorResponse> handleSubmission(
+            TimeReportSubmissionException exception) {
+
+        log.debug("Invio Time Report rifiutato: {} errori "
+                ,exception.getIssues().size());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new TimeReportSubmissionErrorResponse(
+                        "TIME_REPORT_SUBMISSION_FAILED",
+                        exception.getMessage(),
+                        exception.getIssues()
+                ));
+    }
 }

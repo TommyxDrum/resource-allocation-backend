@@ -8,6 +8,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface TimeReportMapper {
 
-    @Mapping(target = "function_id", source = "timeReport.id")
+    @Mapping(target = "function_id", source = "function.id")
     TimeReportResponse toResponse(TimeReport timeReport);
 }

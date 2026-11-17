@@ -5,7 +5,17 @@ import jakarta.persistence.*;
 import java.util.List;
 
 @Entity
-@Table(name = "time_reports")
+@Table(
+        name = "time_reports",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_time_report_function_period",
+                columnNames = {
+                        "function_id",
+                        "report_year",
+                        "report_month"
+                }
+        )
+)
 public class TimeReport {
 
     @Id
@@ -54,5 +64,13 @@ public class TimeReport {
 
     public TimeReportStatus getStatus() {
         return status;
+    }
+
+    public void submit() {
+        if (status != TimeReportStatus.DRAFT) {
+            throw new IllegalStateException(
+                    "Solo il time report in DRAFT può essere inviato");
+        }
+        this.status = TimeReportStatus.SUBMITTED;
     }
 }

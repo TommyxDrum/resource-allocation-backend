@@ -19,11 +19,11 @@ public class FunctionServiceImpl implements FunctionService {
     private static final Logger log =
             LoggerFactory.getLogger(FunctionService.class);
 
-
     public FunctionServiceImpl(FunctionRepository functionRepository, FunctionMapper functionMapper) {
         this.functionRepository = functionRepository;
         this.functionMapper = functionMapper;
     }
+
     @Override
     public List<FunctionResponse> findAll() {
         log.debug("Avvio recupero delle funzioni");

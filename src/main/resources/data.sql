@@ -85,6 +85,7 @@ INSERT INTO activities (code, name, description, process_node_id) VALUES
                                                                        (SELECT id FROM process_nodes WHERE code = 'FOR'));
 
 --TIME REPORT
+-- Sviluppo
 INSERT INTO time_reports (
     report_year,
     report_month,
@@ -95,5 +96,75 @@ VALUES (
            2026,
            11,
            (SELECT id FROM functions WHERE code = 'DEV'),
+           'DRAFT'
+       );
+
+-- Infrastrutture
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           11,
+           (SELECT id FROM functions WHERE code = 'INF'),
+           'DRAFT'
+       );
+
+-- Selezione
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           11,
+           (SELECT id FROM functions WHERE code = 'REC'),
+           'DRAFT'
+       );
+
+-- Sviluppo
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           12,
+           (SELECT id FROM functions WHERE code = 'DEV'),
+           'DRAFT'
+       );
+
+-- Infrastrutture
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           12,
+           (SELECT id FROM functions WHERE code = 'INF'),
+           'DRAFT'
+       );
+
+-- Selezione
+INSERT INTO time_reports (
+    report_year,
+    report_month,
+    function_id,
+    status
+)
+VALUES (
+           2026,
+           12,
+           (SELECT id FROM functions WHERE code = 'REC'),
            'DRAFT'
        );
