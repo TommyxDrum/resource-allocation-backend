@@ -168,3 +168,25 @@ VALUES (
            (SELECT id FROM functions WHERE code = 'REC'),
            'DRAFT'
        );
+
+-- Utenze Login
+INSERT INTO user_accounts (username, password_hash, role, function_id)
+VALUES
+    (
+        'resp.dev',
+        '$2b$10$ghc406m7B8tnMtHWF4f2h.oqw9UvJ/GK4dvthLRFJC5Gj40yRK9nO',
+        'RESPONSABILE_FUNZIONE',
+        (SELECT id FROM functions WHERE code = 'DEV')
+    ),
+    (
+        'resp.inf',
+        '$2b$10$dEMwh5CXKlMeskV4hHw4t.ZxAzi324ueIJRvLfxqrUR9uS2WOCEIa',
+        'RESPONSABILE_FUNZIONE',
+        (SELECT id FROM functions WHERE code = 'INF')
+    ),
+    (
+        'hro.demo',
+        '$2b$10$.hv8Jb7rNkEx0rvcol4IweZSxt1Cbrv5Sgfb1RdLqTtVtGKTwhkVe',
+        'HRO',
+        NULL
+    );

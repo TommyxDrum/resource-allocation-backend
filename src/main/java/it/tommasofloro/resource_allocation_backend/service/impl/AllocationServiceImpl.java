@@ -1,6 +1,8 @@
 package it.tommasofloro.resource_allocation_backend.service.impl;
 
+import it.tommasofloro.resource_allocation_backend.aop.annotation.LogExecution;
 import it.tommasofloro.resource_allocation_backend.dto.request.AllocationRequest;
+import it.tommasofloro.resource_allocation_backend.dto.request.AllocationUpdateRequest;
 import it.tommasofloro.resource_allocation_backend.dto.response.AllocationResponse;
 import it.tommasofloro.resource_allocation_backend.entity.*;
 import it.tommasofloro.resource_allocation_backend.exception.*;
@@ -33,7 +35,9 @@ public class AllocationServiceImpl implements AllocationService {
     private final AllocationRepository allocationRepository;
     private final AllocationMapper allocationMapper;
 
-    public AllocationServiceImpl(TimeReportRepository timeReportRepository, ResourceRepository resourceRepository, ActivitiesRepository activitiesRepository, AllocationRepository allocationRepository, AllocationMapper allocationMapper) {
+    public AllocationServiceImpl(
+            TimeReportRepository timeReportRepository, ResourceRepository resourceRepository,
+            ActivitiesRepository activitiesRepository, AllocationRepository allocationRepository, AllocationMapper allocationMapper) {
         this.timeReportRepository = timeReportRepository;
         this.resourceRepository = resourceRepository;
         this.activitiesRepository = activitiesRepository;
@@ -43,24 +47,20 @@ public class AllocationServiceImpl implements AllocationService {
 
 
     @Override
-    @Transactional
+    @LogExecution
     public AllocationResponse save(
             Long timeReportId,
             AllocationRequest request) {
 
-        log.debug(
+        /*log.debug(
                 "Avvio salvataggio allocazione: report {}, risorsa {}, attività {}",
                 timeReportId, request.resourceId(), request.activityId()
-        );
+        );*/
 
-        // 1. Recupero il report e acquisisco il blocco previsto dal repository.
-        // Il blocco rimane attivo fino alla conclusione della transazione.
-        TimeReport timeReport = timeReportRepository
-                .findForUpdateById(timeReportId)
-                .orElseThrow(() ->
-                        new TimeReportNotFoundException(timeReportId));
+        // Recupero il report
+        TimeReport timeReport = findTimeReport(timeReportId);
 
-        // 2. Solo i report in bozza possono essere modificati.
+        //Solo i report in bozza possono essere modificati.
         if (timeReport.getStatus() != TimeReportStatus.DRAFT) {
             throw new AllocationRuleException(
                     "TIME_REPORT_NOT_EDITABLE",
@@ -68,14 +68,10 @@ public class AllocationServiceImpl implements AllocationService {
             );
         }
 
-        // 3. Recupero la risorsa indicata nella richiesta.
-        Resource resource = resourceRepository
-                .findById(request.resourceId())
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(request.resourceId()));
+        //Recupero la risorsa indicata nella richiesta.
+        Resource resource = findResource(request.resourceId());
 
         // La risorsa deve appartenere alla stessa funzione del report.
-        // Questo controllo riguarda i dati, non i permessi dell'utente.
         if (!resource.getFunction().getId()
                 .equals(timeReport.getFunction().getId())) {
 
@@ -85,7 +81,7 @@ public class AllocationServiceImpl implements AllocationService {
             );
         }
 
-        // 4. Recupero l'attività: deve esistere per poterla allocare.
+        //Recupero l'attività: deve esistere per poterla allocare.
         Activity activity = activitiesRepository
                 .findById(request.activityId())
                 .orElseThrow(() ->
@@ -101,84 +97,98 @@ public class AllocationServiceImpl implements AllocationService {
             );
         }
 
-        // 6. Cerco l'allocazione per la combinazione report + risorsa + attività.
-        // Se non esiste, null indica che dovremo crearne una nuova.
-        Allocation existingAllocation = allocationRepository
-                .findByTimeReport_IdAndResource_IdAndActivity_Id(
-                        timeReportId,
-                        request.resourceId(),
-                        request.activityId())
-                .orElse(null);
+        //Calcolo il totale delle percentuali delle allocazioni della risorsa
+        BigDecimal totalPercentage = sumAllocationPercentage(timeReportId, request);
 
-        // 7. Sommo le percentuali di tutte le allocazioni della risorsa
-        // nel report selezionato. Se non ce ne sono, il totale è zero.
-        BigDecimal currentTotal = allocationRepository
+        if (totalPercentage.add(request.percentage()).compareTo(MAX_PERCENTAGE) > 0) {
+
+            throw new AllocationRuleException(
+                    "MAXIMUM_PERCENTAGE_EXCEEDED",
+                    "Le allocazioni non possono superare il 100%");
+        }
+
+        //Superati i controlli, creo oppure aggiorno l'allocazione.
+        Allocation allocation = new Allocation(
+                timeReport, resource, activity, request.percentage(), request.role());
+
+        // Salvo l'allocazione.
+        Allocation savedAllocation = allocationRepository.save(allocation);
+
+        /*log.debug(
+                "Salvataggio allocazione elaborato: id {}",
+                savedAllocation.getId()
+        );*/
+
+        return allocationMapper.toResponse(savedAllocation);
+    }
+
+
+    @Override
+    @LogExecution
+    public AllocationResponse updateAllocation (
+            Long timeReportId, Long resourceId, AllocationUpdateRequest request) {
+
+        TimeReport timeReport = findTimeReport(timeReportId);
+
+        //Controllo che il time report sia in stato DRAFT
+        if (!timeReport.getStatus().equals(TimeReportStatus.DRAFT)) {
+            throw new AllocationRuleException("TIME_REPORT_NOT_EDITABLE",
+                    "Il Time Report in stato SUBMIT non può essere modificato");
+        }
+
+        Resource resource = findResource(resourceId);
+
+        //Controllo che il time report e la risorsa appartengano alla stessa funzione
+        if (!timeReport.getFunction().getId().equals(resource.getFunction().getId())) {
+            throw new AllocationRuleException("TIME_REPORT_AND_RESOURCE_FUNCTION_MISSMATCH",
+                    "Il Time Report e la risorsa devono appartenere alla stessa funzione");
+        }
+
+        //Richiama l'allocazione da modificare
+        Allocation existingAllocation = allocationRepository.findById(request.id())
+                .orElseThrow(() -> new ResourceNotFoundException(resourceId));
+
+        //Devo verificare che la nuova percentuale di allocazione non faccia superare il 100% del totale delle allocazioni
+        //Quindi recupero la percentuale attuale delle allocazioni
+        BigDecimal currentPercentage =  existingAllocation.getPercentage();
+
+        //Recupero la nuova percentuale da assegnare
+        BigDecimal newPercentage = request.percentage();
+
+        //Recupero il totale delle allocazioni della risorsa
+        //Sottraggo l'attuale percentuale con la percentuale che voglio modificare
+        BigDecimal totalAllocationsPercentage = allocationRepository
                 .findByTimeReport_IdAndResource_Id(
                         timeReportId,
                         request.resourceId())
                 .stream()
                 .map(Allocation::getPercentage)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .subtract(currentPercentage)
+                .add(newPercentage);
 
-        // Se sto aggiornando, recupero la percentuale da sostituire.
-        // Se sto creando, non c'è una percentuale precedente da sottrarre.
-        BigDecimal previousPercentage = existingAllocation == null
-                ? BigDecimal.ZERO
-                : existingAllocation.getPercentage();
-
-        // Tolgo il vecchio valore e aggiungo quello richiesto.
-        // Esempio: totale 80, vecchia percentuale 30, nuova 40 → totale 90.
-        BigDecimal newTotal = currentTotal
-                .subtract(previousPercentage)
-                .add(request.percentage());
-
-        // 8. Verifico il nuovo totale prima di modificare l'entity.
-        if (newTotal.compareTo(MAX_PERCENTAGE) > 0) {
-            throw new AllocationRuleException(
-                    "ALLOCATION_TOTAL_EXCEEDED",
-                    "Il totale delle allocazioni della risorsa non può superare il 100%"
-            );
+        //Se la modifica della allocazione fa superare il 100% lancio eccezione
+        if (totalAllocationsPercentage.compareTo(MAX_PERCENTAGE) > 0) {
+            throw new AllocationRuleException("ALLOCATION_PERCENTAGE_EXCEDEED",
+                    "Le allocazioni non possono superare il 100%");
         }
 
-        // 9. Superati i controlli, creo oppure aggiorno l'allocazione.
-        Allocation allocation;
+        //Aggiorno l'allocazione esistente
+        existingAllocation.updateDetails(newPercentage, request.role());
 
-        if (existingAllocation == null) {
-            allocation = new Allocation(
-                    timeReport,
-                    resource,
-                    activity,
-                    request.percentage(),
-                    request.role()
-            );
-        } else {
-            allocation = existingAllocation;
-            allocation.updateDetails(
-                    request.percentage(),
-                    request.role()
-            );
-        }
+        //Salvo l'allocazione modificata
+        Allocation savedAllocation = allocationRepository.save(existingAllocation);
 
-        // 10. Salvo l'allocazione.
-        Allocation savedAllocation = allocationRepository.save(allocation);
-
-        log.debug(
-                "Salvataggio allocazione elaborato: id {}",
-                savedAllocation.getId()
-        );
-
-        // 11. Converto l'entity nel DTO di risposta.
-        // Il mapper valorizza anche activityCode e activityName.
         return allocationMapper.toResponse(savedAllocation);
     }
 
     @Override
-    @Transactional
+    @LogExecution
     public void delete(Long timeReportId, Long allocationId) {
 
-        log.debug("Avvio cancellazione allocazione {} del time report {}"
-                , timeReportId, allocationId);
+        //log.debug("Avvio cancellazione allocazione {} del time report {}", timeReportId, allocationId);
 
+        //Mi serve per recuperare lo stato del Time report
         TimeReport timeReport = timeReportRepository
                 .findById(timeReportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
@@ -194,7 +204,33 @@ public class AllocationServiceImpl implements AllocationService {
 
         allocationRepository.delete(allocation);
 
-        log.debug("Cancellazione allocazione {} dal time report {} effettuata"
-                , allocationId, timeReportId);
+        //log.debug("Cancellazione allocazione {} dal time report {} effettuata", allocationId, timeReportId);
     }
-}
+
+
+
+
+    private TimeReport findTimeReport(Long timeReportId) {
+        return timeReportRepository.findById(timeReportId)
+               .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
+    }
+
+    private Resource findResource(Long resourceId) {
+        return resourceRepository.findById(resourceId)
+                .orElseThrow(() -> new  ResourceNotFoundException(resourceId));
+        }
+
+        private BigDecimal sumAllocationPercentage(Long timeReportId, AllocationRequest request) {
+
+            return allocationRepository
+                    .findByTimeReport_IdAndResource_Id(
+                            timeReportId,
+                            request.resourceId())
+                    .stream()
+                    .map(Allocation::getPercentage)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+    }
+
+

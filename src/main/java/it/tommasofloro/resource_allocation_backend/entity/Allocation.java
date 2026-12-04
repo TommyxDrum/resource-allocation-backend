@@ -52,9 +52,9 @@ public class Allocation {
         this.role = role;
     }
 
-    public void updateDetails(BigDecimal percentage, AllocationRole rele) {
+    public void updateDetails(BigDecimal percentage, AllocationRole role) {
         this.percentage = percentage;
-        this.role = rele;
+        this.role = role;
     }
 
     public Long getId() {

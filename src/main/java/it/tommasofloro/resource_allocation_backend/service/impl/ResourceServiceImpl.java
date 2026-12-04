@@ -1,5 +1,6 @@
 package it.tommasofloro.resource_allocation_backend.service.impl;
 
+import it.tommasofloro.resource_allocation_backend.aop.annotation.LogExecution;
 import it.tommasofloro.resource_allocation_backend.dto.response.ResourceResponse;
 import it.tommasofloro.resource_allocation_backend.exception.FunctionNotFoundException;
 import it.tommasofloro.resource_allocation_backend.mapper.ResourceMapper;
@@ -31,9 +32,10 @@ public class ResourceServiceImpl implements ResourceService {
     }
 
     @Override
+    @LogExecution
     public List<ResourceResponse> findByFunctionId(Long functionId) {
 
-        log.debug("Avvio recupero risorse della funzione con id: {}",functionId);
+        //log.debug("Avvio recupero risorse della funzione con id: {}",functionId);
 
         if (!functionRepository.existsById(functionId)) {
             throw new FunctionNotFoundException(functionId);
@@ -44,8 +46,7 @@ public class ResourceServiceImpl implements ResourceService {
                 .map(resourceMapper::toResponse)
                 .toList();
 
-        log.debug("Recupero risorse della funzione con id: {} completato: {} risultati",
-                functionId, responses.size());
+        //log.debug("Recupero risorse della funzione con id: {} completato: {} risultati", functionId, responses.size());
 
         return responses;
     }

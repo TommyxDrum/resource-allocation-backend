@@ -1,5 +1,6 @@
 package it.tommasofloro.resource_allocation_backend.service.impl;
 
+import it.tommasofloro.resource_allocation_backend.aop.annotation.LogExecution;
 import it.tommasofloro.resource_allocation_backend.dto.response.ActivityResponse;
 import it.tommasofloro.resource_allocation_backend.entity.Activity;
 import it.tommasofloro.resource_allocation_backend.mapper.ActivityMapper;
@@ -26,12 +27,14 @@ public class ActivityServiceImpl implements ActivityService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @LogExecution
     public List<ActivityResponse> search(String code, String name) {
-        log.debug("Inizio ricerca delle attività");
+        //log.debug("Inizio ricerca delle attività");
 
         List<Activity> activities;
 
+        // Se entrambi i filtri sono assenti, recupera tutte le attività.
+        // Altrimenti applica il filtro per codice, nome o entrambi.
         if ((code == null || code.isBlank()) && (name == null || name.isBlank())) {
             activities = activitiesRepository.findAllByOrderByCodeAsc();
         } else if (name == null || name.isBlank()){
@@ -39,15 +42,13 @@ public class ActivityServiceImpl implements ActivityService {
         } else if (code == null || code.isBlank()) {
             activities = activitiesRepository.findByNameContainingIgnoreCaseOrderByCodeAsc(name.strip());
         } else {
-            activities = activitiesRepository.findByCodeIgnoreCaseAndNameContainingIgnoreCaseOrderByCodeAsc(code, name);
+            activities = activitiesRepository.findByCodeIgnoreCaseAndNameContainingIgnoreCaseOrderByCodeAsc(code.strip(), name.strip());
         }
 
-        List<ActivityResponse> responses = activities.stream()
+        //log.debug("Ricerca completata: {} attività", responses.size());
+
+        return activities.stream()
                 .map(activityMapper::toResponse)
                 .toList();
-
-        log.debug("Ricerca completata: {} attività", responses.size());
-
-        return responses;
     }
 }

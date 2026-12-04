@@ -1,18 +1,16 @@
 package it.tommasofloro.resource_allocation_backend.service;
 
-import it.tommasofloro.resource_allocation_backend.dto.request.TimeReportCreateRequest;
 import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportDetailResponse;
 import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportResourceDetailResponse;
-import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportResourceResponse;
 import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportResponse;
-import it.tommasofloro.resource_allocation_backend.entity.TimeReport;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
 public interface TimeReportService {
 
     TimeReportResponse findTimeReport(
-            Long functionId, Integer year, Integer month);
+            Long functionId, Integer year, Integer month) throws AccessDeniedException;
 
     List<TimeReportResponse> findByFunctionId(Long functionId);
 

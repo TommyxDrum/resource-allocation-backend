@@ -1,5 +1,6 @@
 package it.tommasofloro.resource_allocation_backend.service.impl;
 
+import it.tommasofloro.resource_allocation_backend.aop.annotation.LogExecution;
 import it.tommasofloro.resource_allocation_backend.dto.response.*;
 import it.tommasofloro.resource_allocation_backend.entity.*;
 import it.tommasofloro.resource_allocation_backend.exception.*;
@@ -7,13 +8,12 @@ import it.tommasofloro.resource_allocation_backend.mapper.AllocationMapper;
 import it.tommasofloro.resource_allocation_backend.mapper.ResourceNoteMapper;
 import it.tommasofloro.resource_allocation_backend.mapper.TimeReportMapper;
 import it.tommasofloro.resource_allocation_backend.repository.*;
+import it.tommasofloro.resource_allocation_backend.security.FunctionAccess;
 import it.tommasofloro.resource_allocation_backend.service.TimeReportService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.swing.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,11 +31,13 @@ public class TimeReportServiceImpl implements TimeReportService {
     private final ResourceNoteRepository resourceNoteRepository;
     private final ResourceNoteMapper resourceNoteMapper;
     private final AllocationMapper allocationMapper;
+    private final FunctionAccess functionAccess;
+
 
     public TimeReportServiceImpl(
             TimeReportRepository timeReportRepository, TimeReportMapper timeReportMapper, FunctionRepository functionRepository,
             ResourceRepository resourceRepository, AllocationRepository allocationRepository, ResourceNoteRepository resourceNoteRepository,
-            ResourceNoteMapper resourceNoteMapper, AllocationMapper allocationMapper) {
+            ResourceNoteMapper resourceNoteMapper, AllocationMapper allocationMapper, FunctionAccess functionAccess) {
         this.timeReportRepository = timeReportRepository;
         this.timeReportMapper = timeReportMapper;
         this.functionRepository = functionRepository;
@@ -44,39 +46,39 @@ public class TimeReportServiceImpl implements TimeReportService {
         this.resourceNoteRepository = resourceNoteRepository;
         this.resourceNoteMapper = resourceNoteMapper;
         this.allocationMapper = allocationMapper;
+        this.functionAccess = functionAccess;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @LogExecution
     public TimeReportResponse findTimeReport(
             Long functionId, Integer year, Integer month) {
 
-        log.debug("Avvio recupero del Time Report della funzione con id {}, anno {}, mese {} ",
-                functionId, month, year);
+        /*log.debug("Avvio recupero del Time Report della funzione con id {}, anno {}, mese {} ",
+                functionId, year, month);*/
 
         TimeReport timeReport = timeReportRepository
                 .findByFunction_idAndYearAndMonth(functionId, year, month)
                 .orElseThrow(() -> new TimeReportNotFoundException(functionId, year, month));
 
-        TimeReportResponse timeReportResponse = timeReportMapper
+        functionAccess.checkAccessTo(functionId);
+
+        //log.debug("Recupero Time Report completato id: {}", timeReport.getId());
+
+        return timeReportMapper
                 .toResponse(timeReport);
-
-        log.debug("Recupero Time Report completato id: {}", timeReport.getId());
-
-        return timeReportResponse;
     }
 
+
     @Override
-    @Transactional(readOnly = true)
+    @LogExecution
     public List<TimeReportResponse> findByFunctionId(Long functionId) {
-        log.debug("Recupero Time Report della funzione con id: {}", functionId);
+
+        //log.debug("Recupero Time Report della funzione con id: {}", functionId);
 
         if (!functionRepository.existsById(functionId)) {
             throw new FunctionNotFoundException(functionId);
         }
-
-        List<TimeReport> testResponse = timeReportRepository
-                .findByFunction_IdOrderByYearDescMonthDesc(functionId);
 
         List<TimeReportResponse> responses = timeReportRepository
                 .findByFunction_IdOrderByYearDescMonthDesc(functionId)
@@ -84,18 +86,19 @@ public class TimeReportServiceImpl implements TimeReportService {
                 .map(timeReportMapper::toResponse)
                 .toList();
 
-        log.debug(
+        /*log.debug(
                 "Recupero Time Report della funzione con id: {} completato: {} risultati",
                 functionId, responses.size()
-        );
+        );*/
 
         return responses;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @LogExecution
     public TimeReportDetailResponse findDetailById(Long timeReportId) {
-        log.debug("Recupero dettaglio Time Report con id: {}", timeReportId);
+
+        //log.debug("Recupero dettaglio Time Report con id: {}", timeReportId);
 
         TimeReport timeReport = timeReportRepository.findById(timeReportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
@@ -134,21 +137,21 @@ public class TimeReportServiceImpl implements TimeReportService {
                 resourceResponses
         );
 
-        log.debug(
+        /*log.debug(
                 "Recupero dettaglio Time Report con id: {} completato: {} risorse",
                 timeReportId, resourceResponses.size()
-        );
+        );*/
 
         return response;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @LogExecution
     public TimeReportResourceDetailResponse findResourceDetail(
             Long reportId, Long resourceId) {
 
-        log.debug("Recupero dettaglio della risorsa con id: {}, e Time Report id {}",
-                resourceId, reportId);
+        /*log.debug("Recupero dettaglio della risorsa con id: {}, e Time Report id {}",
+                resourceId, reportId);*/
 
         TimeReport timeReport = timeReportRepository.findById(reportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(reportId));
@@ -194,20 +197,18 @@ public class TimeReportServiceImpl implements TimeReportService {
                 allocationResponses,
                 noteResponse);
 
-        log.debug("Recupero dettaglio risorsa {} nel Time Report {} completato: {} allocazioni",
-                resourceId, reportId, allocationResponses.size());
+        /*log.debug("Recupero dettaglio risorsa {} nel Time Report {} completato: {} allocazioni",
+                resourceId, reportId, allocationResponses.size());*/
 
         return timeReportResourceDetailResponse;
     }
 
     @Override
-    @Transactional
+    @LogExecution
     public TimeReportResponse createTimeReport(
             Long functionId, Integer year, Integer month) {
 
-        log.debug(
-                "Avvio creazione Time Report: funzione {}, anno {}, mese {}",
-                functionId, year, month);
+        //log.debug("Avvio creazione Time Report: funzione {}, anno {}, mese {}", functionId, year, month);
 
         Function function = functionRepository.findById(functionId)
                 .orElseThrow(() -> new FunctionNotFoundException(functionId));
@@ -225,19 +226,16 @@ public class TimeReportServiceImpl implements TimeReportService {
 
         TimeReport savedTimeReport = timeReportRepository.save(timeReport);
 
-        log.debug(
-                "Creazione Time Report elaborata: id {}",
-                savedTimeReport.getId()
-        );
+        //log.debug("Creazione Time Report elaborata: id {}", savedTimeReport.getId());
 
         return timeReportMapper.toResponse(savedTimeReport);
     }
 
     @Override
-    @Transactional
+    @LogExecution
     public TimeReportResponse submit(Long timeReportId) {
 
-        log.debug("Avvio invio Time Report: {}", timeReportId);
+        //log.debug("Avvio invio Time Report: {}", timeReportId);
 
         // Recupero il report acquisendo il blocco previsto dal repository.
         // Il blocco rimane attivo fino alla conclusione della transazione.
@@ -372,7 +370,7 @@ public class TimeReportServiceImpl implements TimeReportService {
         // Salvo il report. Il commit avverrà al termine della transazione.
         TimeReport savedTimeReport = timeReportRepository.save(timeReport);
 
-        log.debug("Invio Time Report elaborato: {}", timeReportId);
+        //log.debug("Invio Time Report elaborato: {}", timeReportId);
 
         // Converto l'entity nel DTO di risposta.
         return timeReportMapper.toResponse(savedTimeReport);

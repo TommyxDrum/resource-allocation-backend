@@ -1,10 +1,10 @@
 package it.tommasofloro.resource_allocation_backend.controller;
 
 import it.tommasofloro.resource_allocation_backend.dto.request.AllocationRequest;
+import it.tommasofloro.resource_allocation_backend.dto.request.AllocationUpdateRequest;
 import it.tommasofloro.resource_allocation_backend.dto.request.ResourceNoteRequest;
 import it.tommasofloro.resource_allocation_backend.dto.request.TimeReportCreateRequest;
 import it.tommasofloro.resource_allocation_backend.dto.response.*;
-import it.tommasofloro.resource_allocation_backend.entity.ResourceNote;
 import it.tommasofloro.resource_allocation_backend.service.AllocationService;
 import it.tommasofloro.resource_allocation_backend.service.ResourceNoteService;
 import it.tommasofloro.resource_allocation_backend.service.TimeReportService;
@@ -86,7 +86,7 @@ public class TimeReportController {
         return timeReportService.findResourceDetail(timeReportId, resourceId);
     }
 
-    @PutMapping("/{timeReportId}/allocations")
+    @PostMapping("/{timeReportId}/allocations")
     public AllocationResponse saveAllocation(
             @PathVariable("timeReportId")
             @Positive(message = "L'identificativo del Time Report deve essere positivo")
@@ -95,6 +95,18 @@ public class TimeReportController {
             @Valid @RequestBody AllocationRequest request) {
 
         return allocationService.save(timeReportId, request);
+    }
+
+    @PutMapping("/{timeReportId}/allocation")
+    public AllocationResponse updateAllocation(
+            @PathVariable("timeReportId")
+            @Positive(message = "L'identificativo del time report deve essere positivo")
+            Long timeReportId,
+
+            @Valid
+            @RequestBody AllocationUpdateRequest request) {
+
+        return allocationService.updateAllocation(timeReportId, request.resourceId(), request);
     }
 
     @DeleteMapping("/{timeReportId}/allocations/{allocationId}")
@@ -119,8 +131,7 @@ public class TimeReportController {
         return timeReportService.createTimeReport(
                 request.functionId(),
                 request.year(),
-                request.month()
-        );
+                request.month());
     }
 
     @PutMapping("/{timeReportId}/resources/{resourceId}/note")
@@ -143,7 +154,8 @@ public class TimeReportController {
     public TimeReportResponse submit(
             @PathVariable("timeReportId")
             @Positive(message = "L'id del time report deve essere positivo")
-            Long timeReportId) {
+            Long timeReportId
+    ) {
         return  timeReportService.submit(timeReportId);
     }
 }

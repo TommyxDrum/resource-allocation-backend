@@ -1,5 +1,6 @@
 package it.tommasofloro.resource_allocation_backend.service.impl;
 
+import it.tommasofloro.resource_allocation_backend.aop.annotation.LogExecution;
 import it.tommasofloro.resource_allocation_backend.dto.request.ResourceNoteRequest;
 import it.tommasofloro.resource_allocation_backend.dto.response.ResourceNoteResponse;
 import it.tommasofloro.resource_allocation_backend.entity.*;
@@ -36,12 +37,11 @@ public class ResourceNoteServiceImpl implements ResourceNoteService
     }
 
     @Override
-    @Transactional
+    @LogExecution
     public ResourceNoteResponse save(
             Long timeReportId, Long resourceId, ResourceNoteRequest request) {
 
-        log.debug("Avvio salvataggio nota: report id {}, resource id {} "
-                ,timeReportId, resourceId);
+        //log.debug("Avvio salvataggio nota: report id {}, resource id {} ",timeReportId, resourceId);
 
         TimeReport timeReport = timeReportRepository
                 .findForUpdateById(timeReportId)
@@ -76,8 +76,7 @@ public class ResourceNoteServiceImpl implements ResourceNoteService
 
         ResourceNoteResponse resourceNoteResponse = resourceNoteMapper.toResponse(savedNote);
 
-        log.debug("Salvataggio nota elaborato: id {}, report id {}, resource id {} "
-                ,savedNote.getId(), timeReportId, resourceId);
+        //log.debug("Salvataggio nota elaborato: id {}, report id {}, resource id {} ",savedNote.getId(), timeReportId, resourceId);
 
         return resourceNoteResponse;
 
