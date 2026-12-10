@@ -171,13 +171,26 @@ public class GlobalExceptionHandler {
             TimeReportSubmissionException exception) {
 
         log.debug("Invio Time Report rifiutato: {} errori "
-                ,exception.getIssues().size());
+                , exception.getIssues().size());
 
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new TimeReportSubmissionErrorResponse(
                         "TIME_REPORT_SUBMISSION_FAILED",
                         exception.getMessage(),
                         exception.getIssues()
+                ));
+    }
+
+    @ExceptionHandler(MealVoucherNotCalculateException.class)
+    public ResponseEntity<ErrorResponse> MealVoucherException(
+            MealVoucherNotCalculateException exception) {
+
+        log.debug("Time Report in stato DRAFT ", exception);
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        "MEAL_VOUCHER_CALULATION_FAILED",
+                        "Il Time Report deve essere in stato SUBMIT per essere elaborato"
                 ));
     }
 }

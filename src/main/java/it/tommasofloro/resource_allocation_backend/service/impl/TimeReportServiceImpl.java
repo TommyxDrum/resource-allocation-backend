@@ -13,6 +13,7 @@ import it.tommasofloro.resource_allocation_backend.service.TimeReportService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -21,7 +22,6 @@ import java.util.List;
 
 @Service
 public class TimeReportServiceImpl implements TimeReportService {
-    private static Logger log = LoggerFactory.getLogger(TimeReportServiceImpl.class);
 
     private final TimeReportRepository timeReportRepository;
     private final TimeReportMapper timeReportMapper;
@@ -86,6 +86,8 @@ public class TimeReportServiceImpl implements TimeReportService {
                 .map(timeReportMapper::toResponse)
                 .toList();
 
+        functionAccess.checkAccessTo(functionId);
+
         /*log.debug(
                 "Recupero Time Report della funzione con id: {} completato: {} risultati",
                 functionId, responses.size()
@@ -102,6 +104,8 @@ public class TimeReportServiceImpl implements TimeReportService {
 
         TimeReport timeReport = timeReportRepository.findById(timeReportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
+
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
 
         List<Resource> resources = resourceRepository
                 .findByFunction_id(timeReport.getFunction().getId());
@@ -156,6 +160,8 @@ public class TimeReportServiceImpl implements TimeReportService {
         TimeReport timeReport = timeReportRepository.findById(reportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(reportId));
 
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
+
         Resource resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new ResourceNotFoundException(resourceId));
 
@@ -186,16 +192,16 @@ public class TimeReportServiceImpl implements TimeReportService {
                 .map(resourceNoteMapper::toResponse)
                 .orElse(null);
 
-       TimeReportResourceDetailResponse timeReportResourceDetailResponse =
-               new TimeReportResourceDetailResponse(
-                timeReport.getId(),
-                resource.getId(),
-                resource.getFirstName(),
-                resource.getLastName(),
-                resource.getEmployeeCode(),
-                totalResourcePercentage,
-                allocationResponses,
-                noteResponse);
+        TimeReportResourceDetailResponse timeReportResourceDetailResponse =
+                new TimeReportResourceDetailResponse(
+                        timeReport.getId(),
+                        resource.getId(),
+                        resource.getFirstName(),
+                        resource.getLastName(),
+                        resource.getEmployeeCode(),
+                        totalResourcePercentage,
+                        allocationResponses,
+                        noteResponse);
 
         /*log.debug("Recupero dettaglio risorsa {} nel Time Report {} completato: {} allocazioni",
                 resourceId, reportId, allocationResponses.size());*/
@@ -209,6 +215,8 @@ public class TimeReportServiceImpl implements TimeReportService {
             Long functionId, Integer year, Integer month) {
 
         //log.debug("Avvio creazione Time Report: funzione {}, anno {}, mese {}", functionId, year, month);
+
+        functionAccess.checkAccessTo(functionId);
 
         Function function = functionRepository.findById(functionId)
                 .orElseThrow(() -> new FunctionNotFoundException(functionId));
@@ -233,6 +241,7 @@ public class TimeReportServiceImpl implements TimeReportService {
 
     @Override
     @LogExecution
+    @Transactional
     public TimeReportResponse submit(Long timeReportId) {
 
         //log.debug("Avvio invio Time Report: {}", timeReportId);
@@ -243,6 +252,8 @@ public class TimeReportServiceImpl implements TimeReportService {
                 .findForUpdateById(timeReportId)
                 .orElseThrow(() ->
                         new TimeReportNotFoundException(timeReportId));
+
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
 
         // Raccolgo i problemi che impediscono l'invio.
         List<TimeReportValidationIssue> issues = new ArrayList<>();

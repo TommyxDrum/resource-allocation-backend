@@ -18,8 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class ResourceNoteServiceImpl implements ResourceNoteService
-{
+public class ResourceNoteServiceImpl implements ResourceNoteService {
     private final Logger log = LoggerFactory
             .getLogger(ResourceNoteService.class);
 
@@ -63,7 +62,7 @@ public class ResourceNoteServiceImpl implements ResourceNoteService
         }
 
         ResourceNote note = resourceNoteRepository.findByTimeReport_IdAndResource_Id(
-                timeReportId, resourceId)
+                        timeReportId, resourceId)
                 .orElse(null);
 
         if (note == null) {

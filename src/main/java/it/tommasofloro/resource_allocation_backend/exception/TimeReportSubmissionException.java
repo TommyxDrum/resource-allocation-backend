@@ -4,7 +4,7 @@ import it.tommasofloro.resource_allocation_backend.dto.response.TimeReportValida
 
 import java.util.List;
 
-public class TimeReportSubmissionException extends RuntimeException{
+public class TimeReportSubmissionException extends RuntimeException {
 
     private final List<TimeReportValidationIssue> issues;
 

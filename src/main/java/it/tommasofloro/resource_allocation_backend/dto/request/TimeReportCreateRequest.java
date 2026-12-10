@@ -13,7 +13,7 @@ public record TimeReportCreateRequest(
 
         @NotNull(message = "L'anno del Time Report è obbligatorio")
         @Positive(message = "L'anno deve essere positivo")
-        @Min(value = 2000,  message = "L'anno non può essere inferiore al 2000")
+        @Min(value = 2000, message = "L'anno non può essere inferiore al 2000")
         Integer year,
 
         @NotNull(message = "Il mese del Time Report è obbligatorio")

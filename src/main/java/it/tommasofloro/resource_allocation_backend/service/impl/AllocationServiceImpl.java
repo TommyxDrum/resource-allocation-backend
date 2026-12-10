@@ -45,7 +45,6 @@ public class AllocationServiceImpl implements AllocationService {
         this.allocationMapper = allocationMapper;
     }
 
-
     @Override
     @LogExecution
     public AllocationResponse save(
@@ -125,7 +124,7 @@ public class AllocationServiceImpl implements AllocationService {
 
     @Override
     @LogExecution
-    public AllocationResponse updateAllocation (
+    public AllocationResponse updateAllocation(
             Long timeReportId, Long resourceId, AllocationUpdateRequest request) {
 
         TimeReport timeReport = findTimeReport(timeReportId);
@@ -150,7 +149,7 @@ public class AllocationServiceImpl implements AllocationService {
 
         //Devo verificare che la nuova percentuale di allocazione non faccia superare il 100% del totale delle allocazioni
         //Quindi recupero la percentuale attuale delle allocazioni
-        BigDecimal currentPercentage =  existingAllocation.getPercentage();
+        BigDecimal currentPercentage = existingAllocation.getPercentage();
 
         //Recupero la nuova percentuale da assegnare
         BigDecimal newPercentage = request.percentage();
@@ -207,30 +206,26 @@ public class AllocationServiceImpl implements AllocationService {
         //log.debug("Cancellazione allocazione {} dal time report {} effettuata", allocationId, timeReportId);
     }
 
-
-
-
     private TimeReport findTimeReport(Long timeReportId) {
         return timeReportRepository.findById(timeReportId)
-               .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
+                .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
     }
 
     private Resource findResource(Long resourceId) {
         return resourceRepository.findById(resourceId)
-                .orElseThrow(() -> new  ResourceNotFoundException(resourceId));
-        }
-
-        private BigDecimal sumAllocationPercentage(Long timeReportId, AllocationRequest request) {
-
-            return allocationRepository
-                    .findByTimeReport_IdAndResource_Id(
-                            timeReportId,
-                            request.resourceId())
-                    .stream()
-                    .map(Allocation::getPercentage)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-        }
-
+                .orElseThrow(() -> new ResourceNotFoundException(resourceId));
     }
+
+    private BigDecimal sumAllocationPercentage(Long timeReportId, AllocationRequest request) {
+
+        return allocationRepository
+                .findByTimeReport_IdAndResource_Id(
+                        timeReportId,
+                        request.resourceId())
+                .stream()
+                .map(Allocation::getPercentage)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}
 
 

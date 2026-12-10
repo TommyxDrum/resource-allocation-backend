@@ -10,7 +10,5 @@ import java.util.List;
 public interface FunctionRepository extends JpaRepository<Function, Long> {
 
     //aggiungeremo i filtri quando avremo definito l’operazione che li richiede
-
     List<Function> findByDirectionId(Long functionId);
-
 }

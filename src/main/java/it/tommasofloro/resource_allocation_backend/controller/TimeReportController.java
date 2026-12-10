@@ -7,6 +7,7 @@ import it.tommasofloro.resource_allocation_backend.dto.request.TimeReportCreateR
 import it.tommasofloro.resource_allocation_backend.dto.response.*;
 import it.tommasofloro.resource_allocation_backend.service.AllocationService;
 import it.tommasofloro.resource_allocation_backend.service.ResourceNoteService;
+import it.tommasofloro.resource_allocation_backend.service.TimeReportMealVoucherService;
 import it.tommasofloro.resource_allocation_backend.service.TimeReportService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -25,13 +26,15 @@ public class TimeReportController {
     private final TimeReportService timeReportService;
     private final AllocationService allocationService;
     private final ResourceNoteService resourceNoteService;
+    private final TimeReportMealVoucherService timeReportMealVoucherService;
 
 
     public TimeReportController(
-            TimeReportService timeReportService, AllocationService allocationService, ResourceNoteService resourceNoteService) {
+            TimeReportService timeReportService, AllocationService allocationService, ResourceNoteService resourceNoteService, TimeReportMealVoucherService timeReportMealVoucherService) {
         this.timeReportService = timeReportService;
         this.allocationService = allocationService;
         this.resourceNoteService = resourceNoteService;
+        this.timeReportMealVoucherService = timeReportMealVoucherService;
     }
 
     // Richiesta singolo report
@@ -110,7 +113,7 @@ public class TimeReportController {
     }
 
     @DeleteMapping("/{timeReportId}/allocations/{allocationId}")
-    public ResponseEntity<Void> deleteAllocazion(
+    public ResponseEntity<Void> deleteAllocation(
             @PathVariable("timeReportId")
             @Positive(message = "L'identificativo del time report deve essere positivo")
             Long timeReportId,
@@ -156,6 +159,12 @@ public class TimeReportController {
             @Positive(message = "L'id del time report deve essere positivo")
             Long timeReportId
     ) {
-        return  timeReportService.submit(timeReportId);
+        return timeReportService.submit(timeReportId);
+    }
+
+    @PostMapping("/{timeReportId}/meal-vouchers")
+    public MealVoucherCalculationResponse calculateMealVouchers(
+            @PathVariable("timeReportId") Long timeReportId) {
+        return timeReportMealVoucherService.calculate(timeReportId);
     }
 }
