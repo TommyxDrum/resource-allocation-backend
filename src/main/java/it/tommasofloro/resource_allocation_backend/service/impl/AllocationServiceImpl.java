@@ -205,8 +205,8 @@ public class AllocationServiceImpl implements AllocationService {
         functionAccess.checkAccessTo(timeReport.getFunction().getId());
 
         Allocation allocation = allocationRepository
-                .findByIdAndTimeReportId(timeReportId, allocationId)
-                .orElseThrow(() -> new AllocationNotFoundException(timeReportId, allocationId));
+                .findByIdAndTimeReportId(allocationId, timeReportId)
+                .orElseThrow(() -> new AllocationNotFoundException(allocationId, timeReportId));
 
         if (timeReport.getStatus() != TimeReportStatus.DRAFT) {
             throw new AllocationRuleException("TIME_REPORT_NOT_EDITABLE",
