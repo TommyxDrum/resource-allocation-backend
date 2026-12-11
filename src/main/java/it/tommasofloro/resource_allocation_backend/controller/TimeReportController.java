@@ -122,7 +122,7 @@ public class TimeReportController {
             @Positive(message = "L'identificativo dell'allocazione deve essere positivo")
             Long allocationId) {
 
-        allocationService.delete(allocationId, timeReportId);
+        allocationService.delete(timeReportId, allocationId);
 
         return ResponseEntity.noContent().build();
     }

@@ -11,6 +11,7 @@ import it.tommasofloro.resource_allocation_backend.repository.ActivitiesReposito
 import it.tommasofloro.resource_allocation_backend.repository.AllocationRepository;
 import it.tommasofloro.resource_allocation_backend.repository.ResourceRepository;
 import it.tommasofloro.resource_allocation_backend.repository.TimeReportRepository;
+import it.tommasofloro.resource_allocation_backend.security.FunctionAccess;
 import it.tommasofloro.resource_allocation_backend.service.AllocationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,15 +35,17 @@ public class AllocationServiceImpl implements AllocationService {
     private final ActivitiesRepository activitiesRepository;
     private final AllocationRepository allocationRepository;
     private final AllocationMapper allocationMapper;
+    private final FunctionAccess functionAccess;
 
     public AllocationServiceImpl(
             TimeReportRepository timeReportRepository, ResourceRepository resourceRepository,
-            ActivitiesRepository activitiesRepository, AllocationRepository allocationRepository, AllocationMapper allocationMapper) {
+            ActivitiesRepository activitiesRepository, AllocationRepository allocationRepository, AllocationMapper allocationMapper, FunctionAccess functionAccess) {
         this.timeReportRepository = timeReportRepository;
         this.resourceRepository = resourceRepository;
         this.activitiesRepository = activitiesRepository;
         this.allocationRepository = allocationRepository;
         this.allocationMapper = allocationMapper;
+        this.functionAccess = functionAccess;
     }
 
     @Override
@@ -58,6 +61,8 @@ public class AllocationServiceImpl implements AllocationService {
 
         // Recupero il report
         TimeReport timeReport = findTimeReport(timeReportId);
+
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
 
         //Solo i report in bozza possono essere modificati.
         if (timeReport.getStatus() != TimeReportStatus.DRAFT) {
@@ -129,10 +134,14 @@ public class AllocationServiceImpl implements AllocationService {
 
         TimeReport timeReport = findTimeReport(timeReportId);
 
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
+
         //Controllo che il time report sia in stato DRAFT
         if (!timeReport.getStatus().equals(TimeReportStatus.DRAFT)) {
-            throw new AllocationRuleException("TIME_REPORT_NOT_EDITABLE",
-                    "Il Time Report in stato SUBMIT non può essere modificato");
+            throw new AllocationRuleException(
+                    "Il Time Report in stato SUBMIT non può essere modificato",
+                    "TIME_REPORT_NOT_EDITABLE"
+                    );
         }
 
         Resource resource = findResource(resourceId);
@@ -144,8 +153,9 @@ public class AllocationServiceImpl implements AllocationService {
         }
 
         //Richiama l'allocazione da modificare
-        Allocation existingAllocation = allocationRepository.findById(request.id())
-                .orElseThrow(() -> new ResourceNotFoundException(resourceId));
+        Allocation existingAllocation = allocationRepository
+                .findByIdAndTimeReport_IdAndResource_Id(request.id(), timeReportId, resourceId)
+                .orElseThrow(() -> new AllocationNotFoundException(request.id(), timeReportId));
 
         //Devo verificare che la nuova percentuale di allocazione non faccia superare il 100% del totale delle allocazioni
         //Quindi recupero la percentuale attuale delle allocazioni
@@ -192,6 +202,8 @@ public class AllocationServiceImpl implements AllocationService {
                 .findById(timeReportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
 
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
+
         Allocation allocation = allocationRepository
                 .findByIdAndTimeReportId(timeReportId, allocationId)
                 .orElseThrow(() -> new AllocationNotFoundException(timeReportId, allocationId));
@@ -227,5 +239,3 @@ public class AllocationServiceImpl implements AllocationService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
-
-

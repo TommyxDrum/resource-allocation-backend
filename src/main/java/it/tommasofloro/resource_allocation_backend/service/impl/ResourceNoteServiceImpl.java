@@ -11,6 +11,7 @@ import it.tommasofloro.resource_allocation_backend.mapper.ResourceNoteMapper;
 import it.tommasofloro.resource_allocation_backend.repository.ResourceNoteRepository;
 import it.tommasofloro.resource_allocation_backend.repository.ResourceRepository;
 import it.tommasofloro.resource_allocation_backend.repository.TimeReportRepository;
+import it.tommasofloro.resource_allocation_backend.security.FunctionAccess;
 import it.tommasofloro.resource_allocation_backend.service.ResourceNoteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,17 +27,20 @@ public class ResourceNoteServiceImpl implements ResourceNoteService {
     private final TimeReportRepository timeReportRepository;
     private final ResourceRepository resourceRepository;
     private final ResourceNoteMapper resourceNoteMapper;
+    private final FunctionAccess functionAccess;
 
     public ResourceNoteServiceImpl(ResourceNoteRepository resourceNoteRepository, TimeReportRepository timeReportRepository,
-                                   ResourceRepository resourceRepository, ResourceNoteMapper resourceNoteMapper) {
+                                   ResourceRepository resourceRepository, ResourceNoteMapper resourceNoteMapper, FunctionAccess functionAccess) {
         this.resourceNoteRepository = resourceNoteRepository;
         this.timeReportRepository = timeReportRepository;
         this.resourceRepository = resourceRepository;
         this.resourceNoteMapper = resourceNoteMapper;
+        this.functionAccess = functionAccess;
     }
 
     @Override
     @LogExecution
+    @Transactional
     public ResourceNoteResponse save(
             Long timeReportId, Long resourceId, ResourceNoteRequest request) {
 
@@ -46,11 +50,14 @@ public class ResourceNoteServiceImpl implements ResourceNoteService {
                 .findForUpdateById(timeReportId)
                 .orElseThrow(() -> new TimeReportNotFoundException(timeReportId));
 
+        functionAccess.checkAccessTo(timeReport.getFunction().getId());
+
         //Controllo che il time report sia in stato DRAFT
         if (timeReport.getStatus() != TimeReportStatus.DRAFT) {
             throw new AllocationRuleException("TIME_REPORT_NOT_EDITABLE",
                     "Il Time Report non può essere modificato");
         }
+
 
         Resource resource = resourceRepository.findById(resourceId)
                 .orElseThrow(() -> new ResourceNotFoundException(resourceId));

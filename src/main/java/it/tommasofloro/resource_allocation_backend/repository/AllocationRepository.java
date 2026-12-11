@@ -21,4 +21,6 @@ public interface AllocationRepository extends JpaRepository<Allocation, Long> {
                                                          Long resourceId);
 
     Optional<Allocation> findByIdAndTimeReportId(Long allocationId, Long timeReportId);
+
+    Optional<Allocation> findByIdAndTimeReport_IdAndResource_Id(Long id, Long timeReportId, Long resourceId);
 }
